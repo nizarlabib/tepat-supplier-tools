@@ -47,12 +47,12 @@ export const site = {
   tagline: "Perlengkapan bengkel bubut & machining",
   description:
     "Supplier perlengkapan bengkel bubut, perkakas machining, dan peralatan potong industri.",
-  whatsappNumber: "6281234567890",
-  whatsappDisplay: "+62 812-3456-7890",
+  whatsappNumber: "6281555759830",
+  whatsappDisplay: "+62 815-5575-9830",
   whatsappMessage:
     "Halo Tepat Supplier Tools, saya ingin bertanya tentang ketersediaan produk.",
-  email: "halo@tepat-supplier.co.id",
-  phone: "+62 812-3456-7890",
+  email: "tepat.supplier.tools@gmail.com",
+  phone: "+62 815-5575-9830",
   address: "Jl. Satsui Tubun I No.32, Kebonsari, Kec. Sukun, Kota Malang, Jawa Timur 65149",
   /** Same address in parts, for search engines. */
   addressParts: {
@@ -62,7 +62,7 @@ export const site = {
     postalCode: "65149",
     country: "ID",
   },
-  hours: "Senin–Sabtu, 08.00–17.00",
+  hours: "Senin–Sabtu, 08.00–21.00",
 } as const;
 
 /** Where the shop is, as shown on its Google Maps listing. */

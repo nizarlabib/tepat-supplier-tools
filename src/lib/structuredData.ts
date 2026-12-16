@@ -23,6 +23,7 @@ export function organizationLd(origin: string): object[] {
       },
       geo: { "@type": "GeoCoordinates", latitude: location.latitude, longitude: location.longitude },
       hasMap: mapsHref,
+      openingHours: "Mo-Sa 08:00-21:00",
       logo: `${origin}/apple-touch-icon.png`,
       email: site.email,
       telephone: site.phone,
