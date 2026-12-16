@@ -2,7 +2,6 @@ import type { FormEvent } from "react";
 import { ChevronDown, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Container } from "../common/Container";
 import { Reveal } from "../common/Reveal";
-import { SectionIndex } from "../common/SectionIndex";
 import {
   contact,
   products,
@@ -44,12 +43,7 @@ export function Contact() {
         <div className="grid overflow-hidden border border-steel-grey lg:grid-cols-12">
           <div className="bg-graphite p-8 text-white sm:p-12 lg:col-span-5 lg:p-14">
             <Reveal>
-              <SectionIndex
-                index={contact.index}
-                label={contact.eyebrow}
-                tone="dark"
-              />
-              <h2 className="mt-6 font-display text-[clamp(2rem,3.5vw,3.4rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
+              <h2 className="font-display text-[clamp(2rem,3.5vw,3.4rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
                 {contact.title}
               </h2>
               <p className="mt-5 max-w-md text-base leading-7 text-graphite/60">
@@ -63,7 +57,7 @@ export function Contact() {
                   rel="noreferrer"
                   className="flex items-center gap-4 border-b border-white/10 py-4 text-sm text-white transition-colors hover:text-graphite/50"
                 >
-                  <MessageCircle className="size-4 shrink-0 text-industrial-blue" aria-hidden="true" />
+                  <MessageCircle className="size-4 shrink-0 text-white/60" aria-hidden="true" />
                   <span>
                     <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-graphite/50">
                       WhatsApp
@@ -75,7 +69,7 @@ export function Contact() {
                   href={`mailto:${site.email}`}
                   className="flex items-center gap-4 border-b border-white/10 py-4 text-sm text-white transition-colors hover:text-graphite/50"
                 >
-                  <Mail className="size-4 shrink-0 text-industrial-blue" aria-hidden="true" />
+                  <Mail className="size-4 shrink-0 text-white/60" aria-hidden="true" />
                   <span>
                     <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-graphite/50">
                       Email
@@ -87,7 +81,7 @@ export function Contact() {
                   href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}
                   className="flex items-center gap-4 border-b border-white/10 py-4 text-sm text-white transition-colors hover:text-graphite/50"
                 >
-                  <Phone className="size-4 shrink-0 text-industrial-blue" aria-hidden="true" />
+                  <Phone className="size-4 shrink-0 text-white/60" aria-hidden="true" />
                   <span>
                     <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-graphite/50">
                       Telepon
@@ -96,7 +90,7 @@ export function Contact() {
                   </span>
                 </a>
                 <div className="flex items-start gap-4 py-4 text-sm text-white">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-industrial-blue" aria-hidden="true" />
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-white/60" aria-hidden="true" />
                   <span>
                     <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-graphite/50">
                       Alamat
@@ -206,7 +200,7 @@ export function Contact() {
                 <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
                   <button
                     type="submit"
-                    className="group inline-flex min-h-12 items-center justify-center gap-3 border border-blue-accent bg-blue-accent px-6 py-3 text-sm font-semibold leading-none text-white transition-colors duration-200 hover:border-industrial-blue hover:bg-industrial-blue"
+                    className="group inline-flex min-h-12 items-center justify-center gap-3 border border-signal bg-signal px-6 py-3 text-sm font-semibold leading-none text-white transition-colors duration-200 hover:border-signal-dark hover:bg-signal-dark"
                   >
                     Kirim via WhatsApp
                     <MessageCircle

@@ -1,56 +1,75 @@
 import { useState } from "react";
-import { Package } from "lucide-react";
+import { MessageCircle, Package } from "lucide-react";
+import { formatPrice } from "../../data/products";
+import { productWhatsappHref } from "../../lib/whatsapp";
 import type { Product } from "../../types/product";
 
-interface ProductCardProps {
-  product: Product;
-}
+const SPECS_SHOWN = 3;
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product }: { product: Product }) {
   const [imageFailed, setImageFailed] = useState(false);
+  const used = product.condition === "Bekas";
 
   return (
-    <article className="group flex flex-col h-full bg-white border border-steel-grey rounded-sm overflow-hidden transition-all duration-200 hover:border-graphite/40 hover:shadow-sm">
-      {/* 1. Product Image with Fallback */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-light-grey border-b border-steel-grey/60">
+    <article className="group flex h-full flex-col border border-steel-grey bg-white transition-colors hover:border-graphite/50">
+      <div className="relative aspect-square overflow-hidden bg-white">
         {imageFailed ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-graphite/40">
+          <div className="flex size-full items-center justify-center text-graphite/30">
             <Package className="size-8 stroke-[1.5]" aria-hidden="true" />
-            <span className="text-[11px] font-medium tracking-wide">
-              Gambar produk demonstrasi
-            </span>
           </div>
         ) : (
           <img
             src={product.image}
             alt={product.alt || product.name}
-            onError={() => setImageFailed(true)}
             loading="lazy"
-            className="size-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+            onError={() => setImageFailed(true)}
+            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         )}
+        <span
+          className={`absolute left-3 top-3 px-2 py-1 text-[11px] font-semibold leading-none ${
+            used ? "bg-graphite text-white" : "border border-graphite bg-white text-graphite"
+          }`}
+        >
+          {product.condition}
+        </span>
       </div>
 
-      {/* 2. Product Information */}
-      <div className="flex flex-col flex-1 p-5 sm:p-6">
-        {/* Brand (if available) */}
-        {product.brand && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-industrial-blue">
-            {product.brand}
-          </p>
-        )}
-
-        {/* Product Name */}
-        <h3 className="mt-1 font-display text-base font-semibold leading-snug tracking-[-0.02em] text-graphite transition-colors duration-150 group-hover:text-industrial-blue sm:text-lg">
+      <div className="flex flex-1 flex-col border-t border-steel-grey p-4">
+        {product.brand ? <p className="text-xs text-graphite/55">{product.brand}</p> : null}
+        <h3 className="mt-0.5 font-display text-[15px] font-semibold leading-snug tracking-[-0.01em] text-graphite">
           {product.name}
         </h3>
 
-        {/* Short Description */}
-        <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-graphite/70">
-          {product.description}
-        </p>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px] leading-5 tabular-nums">
+          {product.specs.slice(0, SPECS_SHOWN).map((spec) => (
+            <div key={spec.label} className="contents">
+              <dt className="text-graphite/55">{spec.label}</dt>
+              <dd className="text-right font-medium text-graphite">{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-auto flex flex-col items-start gap-2 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <p
+            className={`font-display text-sm font-bold tabular-nums ${
+              product.price === null ? "text-graphite/55" : "text-graphite"
+            }`}
+          >
+            {formatPrice(product.price)}
+          </p>
+          <a
+            href={productWhatsappHref(product)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Tanya stok ${product.name} lewat WhatsApp`}
+            className="inline-flex min-h-9 items-center gap-1.5 border border-signal px-3 text-xs font-semibold text-signal transition-colors hover:bg-signal hover:text-white"
+          >
+            <MessageCircle className="size-3.5" aria-hidden="true" />
+            Tanya stok
+          </a>
+        </div>
       </div>
     </article>
   );
 }
-

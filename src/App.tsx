@@ -46,9 +46,9 @@ function App() {
       }
 
       // Handle navigation to /produk
-      if (href === "/produk" || href === "/produk/") {
+      if (href === "/produk" || href === "/produk/" || href.startsWith("/produk?")) {
         e.preventDefault();
-        window.history.pushState({}, "", "/produk");
+        window.history.pushState({}, "", href);
         setShowCatalog(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;

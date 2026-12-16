@@ -13,12 +13,12 @@ interface ButtonProps
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "border border-blue-accent bg-blue-accent text-white hover:border-industrial-blue hover:bg-industrial-blue",
+    "border border-signal bg-signal text-white hover:border-industrial-blue hover:bg-industrial-blue",
   outline:
     "border border-graphite/25 bg-transparent text-graphite hover:border-industrial-blue hover:bg-industrial-blue hover:text-white",
   light:
     "border border-white/30 bg-transparent text-white hover:border-white hover:bg-white hover:text-graphite",
-  dark: "border border-graphite bg-graphite text-white hover:border-blue-accent hover:bg-blue-accent",
+  dark: "border border-graphite bg-graphite text-white hover:border-signal hover:bg-signal",
 };
 
 export function Button({

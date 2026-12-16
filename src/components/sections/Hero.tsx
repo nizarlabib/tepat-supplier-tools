@@ -1,105 +1,115 @@
-import { ArrowRight, MessageCircle } from "lucide-react";
-import { Button } from "../common/Button";
+import { useState, type FormEvent } from "react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { Container } from "../common/Container";
-import { Reveal } from "../common/Reveal";
-import { hero, products, whatsappHref } from "../../data/site";
+import { featuredProducts, productCategories, products } from "../../data/products";
+
+const LEDGER_ROWS = 4;
 
 export function Hero() {
+  const [query, setQuery] = useState("");
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const term = query.trim();
+    window.location.assign(term ? `/produk?q=${encodeURIComponent(term)}` : "/produk");
+  };
+
   return (
-    <section
-      id="home"
-      className="relative scroll-mt-20 overflow-hidden border-b border-steel-grey bg-graphite text-white"
-    >
-      {/* 1. Full-Width Background Image with Scrim */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src={hero.image}
-          alt={hero.imageAlt}
-          fetchPriority="high"
-          decoding="async"
-          className="size-full object-cover object-center"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-graphite via-graphite/80 to-graphite/60 sm:bg-gradient-to-r sm:from-graphite/95 sm:via-graphite/85 sm:to-graphite/40"
-          aria-hidden="true"
-        />
-      </div>
+    <section id="home" className="bg-light-grey">
+      <Container className="grid gap-12 pb-14 pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-20 lg:pt-20">
+        <div className="min-w-0 lg:col-span-7">
+          <h1 className="max-w-[16ch] font-display text-[clamp(2.4rem,5.4vw,4.6rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-graphite">
+            Perkakas bubut, dicari dari ukurannya.
+          </h1>
+          <p className="mt-6 max-w-[52ch] text-base leading-7 text-graphite/70 sm:text-lg">
+            Mata bor, hand tap, insert widia, dan aksesoris mesin. Baru dan bekas, dengan kondisi
+            dan ukuran tertera di setiap barang.
+          </p>
 
-      {/* 2. Hero Content */}
-      <div className="relative z-10 pt-20 pb-16 sm:pt-28 sm:pb-24 lg:pt-36 lg:pb-32">
-        <Container>
-          <div className="max-w-3xl">
-            <Reveal>
-              <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">
-                <span className="h-px w-8 bg-industrial-blue" aria-hidden="true" />
-                <span>{hero.eyebrow}</span>
-              </div>
-
-              <h1 className="mt-6 font-display text-[clamp(2.5rem,5.5vw,4.75rem)] font-bold leading-[1.05] tracking-[-0.035em] text-white">
-                {hero.title}
-              </h1>
-
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg sm:leading-8">
-                {hero.description}
-              </p>
-
-              <div className="mt-10 flex flex-col gap-3.5 sm:flex-row sm:items-center">
-                <Button
-                  href="#product"
-                  variant="primary"
-                  icon={<ArrowRight className="size-4" aria-hidden="true" />}
-                  className="w-full sm:w-auto"
-                >
-                  {hero.primaryCta}
-                </Button>
-                <Button
-                  href={whatsappHref}
-                  variant="outline"
-                  icon={<MessageCircle className="size-4" aria-hidden="true" />}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full border-white/40 text-white hover:bg-white hover:text-graphite sm:w-auto"
-                >
-                  {hero.secondaryCta}
-                </Button>
-              </div>
-
-              <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-[12px] font-medium uppercase tracking-[0.1em] text-white/70">
-                {hero.proof.map((item) => (
-                  <li key={item} className="flex items-center gap-2.5">
-                    <span className="size-1.5 bg-blue-accent rounded-full" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-        </Container>
-      </div>
-
-      {/* 3. Bottom Category Strip */}
-      <div className="relative z-10 border-t border-white/15 bg-graphite/90 backdrop-blur-sm py-4">
-        <Container>
-          <nav
-            className="flex items-center gap-6 overflow-x-auto scrollbar-none"
-            aria-label="Kategori produk utama"
-          >
-            <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">
-              Kategori
-            </span>
-            <span className="h-3.5 w-px shrink-0 bg-white/20" aria-hidden="true" />
-            {products.map((product) => (
-              <a
-                key={product.id}
-                href="#product"
-                className="shrink-0 text-xs font-medium text-white/75 transition-colors hover:text-white"
+          <form onSubmit={handleSubmit} role="search" className="mt-9 max-w-[640px]">
+            <label htmlFor="hero-search" className="mb-2 block text-sm font-semibold text-graphite">
+              Cari barang
+            </label>
+            <div className="flex border border-graphite bg-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-signal">
+              <Search className="ml-4 size-5 self-center text-graphite/50" aria-hidden="true" />
+              <input
+                id="hero-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Ukuran atau nama, misalnya 8 mm, M10, CNMG"
+                className="min-w-0 flex-1 bg-transparent px-3 py-4 text-base text-graphite placeholder:text-graphite/40 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="bg-signal px-6 text-sm font-semibold text-white transition-colors hover:bg-signal-dark"
               >
-                {product.name}
+                Cari
+              </button>
+            </div>
+          </form>
+
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Jenis barang">
+            {productCategories.map((category) => {
+              const count = products.filter((item) => item.category === category.name).length;
+              return (
+                <li key={category.id}>
+                  <a
+                    href={`/produk?kategori=${encodeURIComponent(category.name)}`}
+                    className="inline-flex min-h-10 items-center gap-2 border border-steel-grey bg-white px-3.5 text-sm font-medium text-graphite transition-colors hover:border-graphite"
+                  >
+                    {category.name}
+                    <span className="text-graphite/50 tabular-nums">{count}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <aside aria-labelledby="ledger-title" className="min-w-0 lg:col-span-5">
+          <div className="border border-graphite bg-white">
+            <div className="flex items-center justify-between border-b border-graphite px-5 py-4">
+              <h2 id="ledger-title" className="font-display text-base font-bold text-graphite">
+                Baru masuk
+              </h2>
+              <a
+                href="/produk"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-signal hover:text-signal-dark"
+              >
+                Lihat semua
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </a>
-            ))}
-          </nav>
-        </Container>
-      </div>
+            </div>
+            <ul>
+              {featuredProducts.slice(0, LEDGER_ROWS).map((product, index) => (
+                <li
+                  key={product.id}
+                  className="ledger-row flex items-center gap-4 border-b border-steel-grey px-5 py-3.5 last:border-b-0"
+                  style={{ animationDelay: `${index * 90}ms` }}
+                >
+                  <img src={product.image} alt="" className="size-14 shrink-0 object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-graphite">{product.name}</p>
+                    <p className="mt-0.5 truncate text-[13px] text-graphite/60 tabular-nums">
+                      {product.specs[0].value}, {product.specs[1]?.value}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 px-2 py-1 text-[11px] font-semibold leading-none ${
+                      product.condition === "Bekas"
+                        ? "bg-graphite text-white"
+                        : "border border-graphite text-graphite"
+                    }`}
+                  >
+                    {product.condition}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </Container>
+      <div className="ruler" aria-hidden="true" />
     </section>
   );
 }

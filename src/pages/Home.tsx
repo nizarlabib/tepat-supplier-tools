@@ -1,11 +1,9 @@
 import { Footer } from "../components/layout/Footer";
 import { Navbar } from "../components/layout/Navbar";
-import { About } from "../components/sections/About";
-import { BrandShowcase } from "../components/sections/BrandShowcase";
 import { Contact } from "../components/sections/Contact";
+import { Guide } from "../components/sections/Guide";
 import { Hero } from "../components/sections/Hero";
 import { Products } from "../components/sections/Products";
-import { WhyChooseUs } from "../components/sections/WhyChooseUs";
 
 export function Home() {
   return (
@@ -20,9 +18,7 @@ export function Home() {
       <main id="main-content">
         <Hero />
         <Products />
-        <About />
-        <WhyChooseUs />
-        <BrandShowcase />
+        <Guide />
         <Contact />
       </main>
       <Footer />

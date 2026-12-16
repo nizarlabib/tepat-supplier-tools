@@ -1,205 +1,288 @@
 import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { Container } from "../components/common/Container";
-import { CatalogBanner } from "../components/catalog/CatalogBanner";
-import { CatalogHeader } from "../components/catalog/CatalogHeader";
-import { CategoryFilterSidebar } from "../components/catalog/CategoryFilterSidebar";
-import { ProductGrid } from "../components/catalog/ProductGrid";
-import { SearchBar } from "../components/catalog/SearchBar";
-import { CatalogAbout } from "../components/catalog/CatalogAbout";
-import { ContactCTA } from "../components/catalog/ContactCTA";
-import { products } from "../data/products";
+import { ProductCard } from "../components/catalog/ProductCard";
+import { productCategories, products } from "../data/products";
+import type { ProductCondition } from "../types/product";
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 const SEARCH_DEBOUNCE_MS = 300;
+const ALL = "Semua";
+const CONDITIONS: ReadonlyArray<typeof ALL | ProductCondition> = [ALL, "Baru", "Bekas"];
+type Sort = "terbaru" | "nama";
+
+function readParams() {
+  const params = new URLSearchParams(window.location.search);
+  const condition = params.get("kondisi");
+  return {
+    q: params.get("q") ?? "",
+    category: params.get("kategori") ?? ALL,
+    condition: CONDITIONS.find((item) => item === condition) ?? ALL,
+    sort: params.get("urut") === "nama" ? ("nama" as Sort) : ("terbaru" as Sort),
+  };
+}
+
+function Segment({
+  label,
+  options,
+  value,
+  onChange,
+  counts,
+}: {
+  label: string;
+  options: readonly string[];
+  value: string;
+  onChange: (next: string) => void;
+  counts?: Record<string, number>;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const active = option === value;
+        return (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(option)}
+            className={`inline-flex min-h-10 items-center gap-2 border px-3.5 text-sm font-medium transition-colors ${
+              active
+                ? "border-graphite bg-graphite text-white"
+                : "border-steel-grey bg-white text-graphite hover:border-graphite"
+            }`}
+          >
+            {option}
+            {counts ? (
+              <span className={`tabular-nums ${active ? "text-white/60" : "text-graphite/50"}`}>
+                {counts[option] ?? 0}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function Catalog() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("Semua Produk");
-  const [searchInput, setSearchInput] = useState<string>("");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [initial] = useState(readParams);
+  const [searchInput, setSearchInput] = useState(initial.q);
+  const [query, setQuery] = useState(initial.q);
+  const [category, setCategory] = useState<string>(initial.category);
+  const [condition, setCondition] = useState<string>(initial.condition);
+  const [sort, setSort] = useState<Sort>(initial.sort);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
-    // SEO title & meta description
     const originalTitle = document.title;
-    document.title = "Produk Kami | Tepat Supplier Tools";
-
-    const metaDescription = document.querySelector('meta[name="description"]');
-    const originalMeta = metaDescription?.getAttribute("content") || "";
-    if (metaDescription) {
-      metaDescription.setAttribute(
-        "content",
-        "Temukan berbagai pilihan peralatan bengkel bubut dan kebutuhan machining dari Tepat Supplier Tools.",
-      );
-    }
-
+    document.title = "Barang tersedia | Tepat Supplier Tools";
     window.scrollTo({ top: 0, behavior: "instant" });
-
     return () => {
       document.title = originalTitle;
-      if (metaDescription && originalMeta) {
-        metaDescription.setAttribute("content", originalMeta);
-      }
     };
   }, []);
 
-  // Debounce the text search by 300 ms. The input stays responsive while the
-  // applied query only updates after the user pauses typing. Each new applied
-  // query returns the catalog to page 1.
   useEffect(() => {
     const timeout = window.setTimeout(() => {
-      setSearchQuery(searchInput);
-      setCurrentPage(1);
+      setQuery(searchInput);
+      setPage(1);
     }, SEARCH_DEBOUNCE_MS);
-
     return () => window.clearTimeout(timeout);
   }, [searchInput]);
 
+  // Keep the filters in the address so a result can be shared or reopened.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (category !== ALL) params.set("kategori", category);
+    if (condition !== ALL) params.set("kondisi", condition);
+    if (sort !== "terbaru") params.set("urut", sort);
+    const search = params.toString();
+    window.history.replaceState({}, "", `/produk${search ? `?${search}` : ""}`);
+  }, [query, category, condition, sort]);
+
   const categoryCounts = useMemo(() => {
-    return products.reduce(
-      (acc, item) => {
-        acc[item.category] = (acc[item.category] || 0) + 1;
-        return acc;
-      },
-      {} as Record<string, number>,
-    );
+    const counts: Record<string, number> = { [ALL]: products.length };
+    products.forEach((item) => {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+    });
+    return counts;
   }, []);
 
-  const filteredProducts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    return products.filter((product) => {
-      const matchesCategory =
-        selectedCategory === "Semua Produk" ||
-        product.category === selectedCategory;
-
-      const searchableValues = [
-        product.name,
-        product.brand ?? "",
-        product.description,
-      ];
-
-      const matchesSearch =
-        query.length === 0 ||
-        searchableValues.some((value) =>
-          value.toLowerCase().includes(query),
-        );
-
-      return matchesCategory && matchesSearch;
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    const result = products.filter((item) => {
+      if (category !== ALL && item.category !== category) return false;
+      if (condition !== ALL && item.condition !== condition) return false;
+      if (!term) return true;
+      const haystack = [
+        item.name,
+        item.brand ?? "",
+        item.description,
+        ...item.specs.map((spec) => spec.value),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(term);
     });
-  }, [selectedCategory, searchQuery]);
+    return sort === "nama" ? [...result].sort((a, b) => a.name.localeCompare(b.name, "id")) : result;
+  }, [query, category, condition, sort]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredProducts.length / PAGE_SIZE),
-  );
-  const activePage = Math.min(currentPage, totalPages);
-  const visibleProducts = filteredProducts.slice(
-    (activePage - 1) * PAGE_SIZE,
-    activePage * PAGE_SIZE,
-  );
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const activePage = Math.min(page, totalPages);
+  const visible = filtered.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
+  const filtering = query.trim() !== "" || category !== ALL || condition !== ALL;
 
-  const handleSelectCategory = (category: string) => {
-    setSelectedCategory(category);
-    setCurrentPage(1);
-  };
-
-  const handleSearchChange = (query: string) => {
-    setSearchInput(query);
-  };
-
-  const handleClearSearch = () => {
+  const reset = () => {
     setSearchInput("");
-    setSearchQuery("");
-    setCurrentPage(1);
-  };
-
-  const handleResetFilters = () => {
-    setSelectedCategory("Semua Produk");
-    setSearchInput("");
-    setSearchQuery("");
-    setCurrentPage(1);
-  };
-
-  const handleResetCategory = () => {
-    setSelectedCategory("Semua Produk");
-    setCurrentPage(1);
-  };
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    const listing = document.getElementById("katalog-produk");
-    if (listing) {
-      listing.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    setQuery("");
+    setCategory(ALL);
+    setCondition(ALL);
+    setPage(1);
   };
 
   return (
     <>
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-graphite focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
-      >
-        Lewati ke konten utama
-      </a>
-
-      {/* 1. Global Navbar */}
       <Navbar />
-
       <main id="main-content">
-        {/* 2. Compact Full-Width Main Banner */}
-        <CatalogBanner />
+        <section className="bg-light-grey">
+          <Container className="pb-8 pt-10 sm:pt-14">
+            <h1 className="font-display text-[clamp(2rem,4vw,3.2rem)] font-extrabold tracking-[-0.035em] text-graphite">
+              Barang tersedia
+            </h1>
+            <p className="mt-3 max-w-[56ch] text-base leading-7 text-graphite/65">
+              Cari dari ukuran atau nama. Kondisi dan spesifikasi tertera di setiap barang.
+            </p>
 
-        {/* 3. Catalog Header & Marketplace Listing */}
-        <div className="bg-white py-8 sm:py-12 lg:py-16">
-          <Container>
-            <CatalogHeader />
-
-            {/* 4. Search Bar */}
-            <div className="mb-8">
-              <SearchBar
+            <div className="mt-8 flex border border-graphite bg-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-signal">
+              <label htmlFor="catalog-search" className="sr-only">
+                Cari barang
+              </label>
+              <Search className="ml-4 size-5 self-center text-graphite/50" aria-hidden="true" />
+              <input
+                id="catalog-search"
+                type="search"
                 value={searchInput}
-                onChange={handleSearchChange}
-                onClear={handleClearSearch}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Ukuran atau nama, misalnya 8 mm, M10, CNMG"
+                className="min-w-0 flex-1 bg-transparent px-3 py-3.5 text-base text-graphite placeholder:text-graphite/40 focus:outline-none"
               />
+              {searchInput ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput("");
+                    setQuery("");
+                  }}
+                  aria-label="Hapus pencarian"
+                  className="px-4 text-graphite/50 hover:text-graphite"
+                >
+                  <X className="size-5" aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
 
-            {/* 5. Two-Column Catalog Layout */}
-            <div
-              id="katalog-produk"
-              className="flex scroll-mt-24 flex-col lg:flex-row gap-8 lg:gap-10"
-            >
-              <CategoryFilterSidebar
-                selectedCategory={selectedCategory}
-                onSelectCategory={handleSelectCategory}
-                categoryCounts={categoryCounts}
-                totalCount={products.length}
+            <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <Segment
+                label="Jenis barang"
+                options={[ALL, ...productCategories.map((item) => item.name)]}
+                value={category}
+                counts={categoryCounts}
+                onChange={(next) => {
+                  setCategory(next);
+                  setPage(1);
+                }}
               />
-
-              <ProductGrid
-                products={visibleProducts}
-                selectedCategory={selectedCategory}
-                searchQuery={searchQuery}
-                onResetCategory={handleResetCategory}
-                onResetFilters={handleResetFilters}
-                currentPage={activePage}
-                totalPages={totalPages}
-                totalResults={filteredProducts.length}
-                onPageChange={handlePageChange}
-              />
+              <div className="flex flex-wrap items-center gap-3">
+                <Segment
+                  label="Kondisi"
+                  options={CONDITIONS}
+                  value={condition}
+                  onChange={(next) => {
+                    setCondition(next);
+                    setPage(1);
+                  }}
+                />
+                <label className="flex items-center gap-2 text-sm text-graphite/70">
+                  Urutkan
+                  <select
+                    value={sort}
+                    onChange={(event) => setSort(event.target.value === "nama" ? "nama" : "terbaru")}
+                    className="min-h-10 border border-steel-grey bg-white px-3 text-sm font-medium text-graphite"
+                  >
+                    <option value="terbaru">Terbaru</option>
+                    <option value="nama">Nama A–Z</option>
+                  </select>
+                </label>
+              </div>
             </div>
           </Container>
-        </div>
+          <div className="ruler" aria-hidden="true" />
+        </section>
 
-        {/* 5. About Us Section (Below Product Catalog) */}
-        <CatalogAbout />
+        <section className="py-10 sm:py-12">
+          <Container>
+            <p className="text-sm text-graphite/65" aria-live="polite">
+              {filtered.length === 0
+                ? "Tidak ada barang yang cocok"
+                : `${filtered.length} barang${filtering ? " cocok" : ""}`}
+            </p>
 
-        {/* 6. Contact CTA */}
-        <ContactCTA />
+            {visible.length > 0 ? (
+              <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                {visible.map((product) => (
+                  <li key={product.id}>
+                    <ProductCard product={product} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-5 border border-dashed border-steel-grey px-6 py-14 text-center">
+                <p className="font-display text-lg font-bold text-graphite">
+                  Belum ada barang dengan filter ini
+                </p>
+                <p className="mx-auto mt-2 max-w-[44ch] text-[15px] leading-7 text-graphite/65">
+                  Coba ukuran lain atau hapus filter. Barang yang Anda cari mungkin ada di
+                  gudang, tanyakan lewat WhatsApp.
+                </p>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="mt-6 min-h-11 border border-graphite px-5 text-sm font-semibold text-graphite hover:bg-graphite hover:text-white"
+                >
+                  Hapus semua filter
+                </button>
+              </div>
+            )}
+
+            {totalPages > 1 ? (
+              <nav aria-label="Halaman" className="mt-10 flex items-center justify-between border-t border-steel-grey pt-6">
+                <button
+                  type="button"
+                  disabled={activePage === 1}
+                  onClick={() => setPage(activePage - 1)}
+                  className="inline-flex min-h-10 items-center gap-1 border border-steel-grey bg-white px-3 text-sm font-medium disabled:opacity-40"
+                >
+                  <ChevronLeft className="size-4" aria-hidden="true" /> Sebelumnya
+                </button>
+                <span className="text-sm tabular-nums text-graphite/65">
+                  Halaman {activePage} dari {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={activePage === totalPages}
+                  onClick={() => setPage(activePage + 1)}
+                  className="inline-flex min-h-10 items-center gap-1 border border-steel-grey bg-white px-3 text-sm font-medium disabled:opacity-40"
+                >
+                  Berikutnya <ChevronRight className="size-4" aria-hidden="true" />
+                </button>
+              </nav>
+            ) : null}
+          </Container>
+        </section>
       </main>
-
-      {/* 7. Global Footer */}
       <Footer />
     </>
   );

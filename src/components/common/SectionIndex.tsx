@@ -13,7 +13,7 @@ export function SectionIndex({
 }: SectionIndexProps) {
   const mutedClass = tone === "dark" ? "text-graphite/50" : "text-graphite/60";
   const lineClass = tone === "dark" ? "bg-industrial-blue/70" : "bg-industrial-blue";
-  const indexClass = tone === "dark" ? "text-blue-accent" : "text-industrial-blue";
+  const indexClass = tone === "dark" ? "text-signal" : "text-industrial-blue";
 
   return (
     <div

@@ -78,9 +78,9 @@ export function Footer() {
               <li>
                 <a
                   href="/produk"
-                  className="inline-flex items-center gap-1 font-semibold text-industrial-blue transition-colors hover:text-white"
+                  className="inline-flex items-center gap-1 font-semibold text-white transition-colors hover:text-white"
                 >
-                  Katalog Lengkap
+                  Semua barang
                   <ArrowUpRight className="size-3" aria-hidden="true" />
                 </a>
               </li>

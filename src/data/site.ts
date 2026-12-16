@@ -62,10 +62,10 @@ export const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeU
 )}`;
 
 export const navItems: NavItem[] = [
-  { label: "Home", href: "#home" },
-  { label: "Tentang Kami", href: "#tentang" },
-  { label: "Produk", href: "#produk" },
-  { label: "Keunggulan", href: "#keunggulan" },
+  { label: "Beranda", href: "#home" },
+  { label: "Barang", href: "#produk" },
+  { label: "Kondisi", href: "#kondisi" },
+  { label: "Cara pesan", href: "#cara-pesan" },
   { label: "Kontak", href: "#kontak" },
 ];
 
