@@ -2,7 +2,9 @@ import { buildHomeSeo } from "../lib/homeSeo";
 import { usePageSeo } from "../lib/seo";
 import { Footer } from "../components/layout/Footer";
 import { Navbar } from "../components/layout/Navbar";
+import { About } from "../components/sections/About";
 import { Contact } from "../components/sections/Contact";
+import { Faq } from "../components/sections/Faq";
 import { Guide } from "../components/sections/Guide";
 import { Hero } from "../components/sections/Hero";
 import { Products } from "../components/sections/Products";
@@ -22,7 +24,9 @@ export function Home() {
       <main id="main-content">
         <Hero />
         <Products />
+        <About />
         <Guide />
+        <Faq />
         <Contact />
       </main>
       <Footer />

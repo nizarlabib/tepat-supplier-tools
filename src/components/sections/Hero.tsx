@@ -25,8 +25,8 @@ export function Hero() {
             Perkakas bubut, dicari dari ukurannya.
           </h1>
           <p className="mt-6 max-w-[52ch] text-base leading-7 text-graphite/70 sm:text-lg">
-            Mata bor, hand tap, insert widia, dan aksesoris mesin. Baru dan bekas, dengan kondisi
-            dan ukuran tertera di setiap barang.
+            Toko di Kebonsari, Malang. Mata bor, hand tap, insert widia, dan aksesoris mesin. Baru
+            dan bekas, dengan kondisi dan ukuran tertera di setiap barang.
           </p>
 
           <form onSubmit={handleSubmit} role="search" className="mt-9 max-w-[640px]">

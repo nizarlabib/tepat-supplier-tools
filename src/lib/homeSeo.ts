@@ -1,9 +1,9 @@
 import type { SeoOptions } from "./seo";
 import { organizationLd } from "./structuredData";
 
-export const HOME_TITLE = "Tepat Supplier Tools | Perlengkapan Bengkel Bubut & Perkakas Industri";
+export const HOME_TITLE = "Tepat Supplier Tools | Perkakas Bubut & Mata Bor di Malang";
 const HOME_DESCRIPTION =
-  "Mata bor, hand tap, tap mesin, end mill, dan insert widia baru maupun bekas untuk bengkel bubut. Cari dari ukuran, kondisi tertera, tanya stok lewat WhatsApp.";
+  "Toko perkakas bubut dan machining di Malang: mata bor, hand tap, tap mesin, insert widia, end mill. Baru dan bekas, ukuran tertera. Tanya stok lewat WhatsApp.";
 
 /** Head content of the home page. Used in the browser and when the page is written at build time. */
 export function buildHomeSeo(origin: string): SeoOptions {
