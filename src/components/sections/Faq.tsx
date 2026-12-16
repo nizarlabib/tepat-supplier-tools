@@ -39,12 +39,13 @@ const QUESTIONS = [
 export function Faq() {
   const { products } = useCatalog();
   const sold = marketplaceNames(marketplacesIn(products));
+  const hasButtons = products.some((product) => product.marketplaces.length > 0);
   const questions = sold
     ? [
         ...QUESTIONS.slice(0, 2),
         {
           question: "Apakah Tepat Supplier Tools ada di marketplace?",
-          answer: `Ada. Sebagian barang juga kami jual di ${sold}. Cari tombol logonya di kartu atau halaman barang. Harga di marketplace bisa berbeda dari harga toko, jadi kalau Anda ingin harga dan stok langsung dari kami, tanyakan lewat WhatsApp.`,
+          answer: `Ada. Sebagian barang juga kami jual di ${sold}.${hasButtons ? " Cari tombol logonya di kartu atau halaman barang." : ""} Harga di marketplace bisa berbeda dari harga toko, jadi kalau Anda ingin harga dan stok langsung dari kami, tanyakan lewat WhatsApp.`,
         },
         ...QUESTIONS.slice(2),
       ]

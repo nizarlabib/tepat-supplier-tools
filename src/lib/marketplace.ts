@@ -1,3 +1,5 @@
+import { marketplaceStores } from "../data/site";
+
 export interface MarketplaceBrand {
   label: string;
   /** Brand color of the marketplace. */
@@ -26,9 +28,9 @@ export function marketplaceLabel(name: string): string {
 
 const ORDER = ["shopee", "tokopedia", "tiktok", "lazada", "lainnya"];
 
-/** Marketplaces that at least one of the products is listed on, always in the same order. */
+/** The marketplaces the shop is on: its own stores plus any a product is listed on, always in the same order. */
 export function marketplacesIn(products: { marketplaces: { name: string }[] }[]): string[] {
-  const names: string[] = [];
+  const names: string[] = marketplaceStores.map((store) => store.name);
   for (const product of products) {
     for (const { name } of product.marketplaces) {
       if (!names.includes(name)) {

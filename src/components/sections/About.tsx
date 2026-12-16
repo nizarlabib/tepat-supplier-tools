@@ -6,6 +6,7 @@ import { site } from "../../data/site";
 export function About() {
   const { categories, products } = useCatalog();
   const sold = marketplaceNames(marketplacesIn(products));
+  const hasButtons = products.some((product) => product.marketplaces.length > 0);
 
   return (
     <section id="tentang" className="scroll-mt-20 py-16 sm:py-20">
@@ -31,8 +32,10 @@ export function About() {
             </p>
             {sold ? (
               <p>
-                Kami juga berjualan di {sold}. Barang yang ada di sana punya tombol marketplace di kartu
-                dan halaman barangnya, jadi Anda bisa membeli lewat akun marketplace sendiri.
+                Kami juga berjualan di {sold}.
+                {hasButtons
+                  ? " Barang yang ada di sana punya tombol marketplace di kartu dan halaman barangnya, jadi Anda bisa membeli lewat akun marketplace sendiri."
+                  : ""}
               </p>
             ) : null}
           </div>

@@ -10,6 +10,7 @@ const SHOWN = 8;
 export function Products() {
   const { status, products } = useCatalog();
   const sold = marketplaceNames(marketplacesIn(products));
+  const hasButtons = products.some((product) => product.marketplaces.length > 0);
   return (
     <section id="produk" className="scroll-mt-20 py-16 sm:py-20">
       <Container>
@@ -20,7 +21,7 @@ export function Products() {
             </h2>
             <p className="mt-2 max-w-[56ch] text-base leading-7 text-graphite/65">
               Stok terbaru dari etalase kami. Tanyakan ketersediaan langsung lewat WhatsApp.
-              {sold ? ` Barang yang juga dijual di ${sold} punya tombol logonya di kartu.` : ""}
+              {sold && hasButtons ? ` Barang yang juga dijual di ${sold} punya tombol logonya di kartu.` : ""}
             </p>
           </div>
           <a

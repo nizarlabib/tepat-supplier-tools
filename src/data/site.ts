@@ -43,6 +43,15 @@ export const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeU
   site.whatsappMessage,
 )}`;
 
+/**
+ * The shop's own page on each marketplace. Leave `url` empty until the address is known: the home page
+ * then names the marketplace without a link.
+ */
+export const marketplaceStores: { name: string; url: string }[] = [
+  { name: "shopee", url: "" },
+  { name: "tokopedia", url: "" },
+];
+
 export const navItems: NavItem[] = [
   { label: "Beranda", href: "#home" },
   { label: "Barang", href: "#produk" },

@@ -7,6 +7,7 @@ import { Contact } from "../components/sections/Contact";
 import { Faq } from "../components/sections/Faq";
 import { Guide } from "../components/sections/Guide";
 import { Hero } from "../components/sections/Hero";
+import { Marketplace } from "../components/sections/Marketplace";
 import { Products } from "../components/sections/Products";
 
 export function Home() {
@@ -24,6 +25,7 @@ export function Home() {
       <main id="main-content">
         <Hero />
         <Products />
+        <Marketplace />
         <About />
         <Guide />
         <Faq />
