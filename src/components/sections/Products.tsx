@@ -1,9 +1,13 @@
 import { ArrowUpRight } from "lucide-react";
 import { Container } from "../common/Container";
 import { ProductCard } from "../catalog/ProductCard";
-import { featuredProducts } from "../../data/products";
+import { useCatalog } from "../../lib/catalog";
+import { CatalogError, ProductSkeletons } from "../catalog/CatalogState";
+
+const SHOWN = 8;
 
 export function Products() {
+  const { status, products } = useCatalog();
   return (
     <section id="produk" className="scroll-mt-20 py-16 sm:py-20">
       <Container>
@@ -25,13 +29,24 @@ export function Products() {
           </a>
         </div>
 
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {featuredProducts.map((product) => (
-            <li key={product.id}>
-              <ProductCard product={product} />
-            </li>
-          ))}
-        </ul>
+        <div className="mt-10">
+          {status === "loading" ? <ProductSkeletons count={SHOWN} /> : null}
+          {status === "error" ? <CatalogError /> : null}
+          {status === "ready" && products.length === 0 ? (
+            <p className="border border-dashed border-steel-grey px-6 py-12 text-center text-graphite/65">
+              Belum ada barang yang ditampilkan. Tanyakan stok lewat WhatsApp.
+            </p>
+          ) : null}
+          {status === "ready" && products.length > 0 ? (
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {products.slice(0, SHOWN).map((product) => (
+                <li key={product.id}>
+                  <ProductCard product={product} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </Container>
     </section>
   );

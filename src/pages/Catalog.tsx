@@ -4,7 +4,8 @@ import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { Container } from "../components/common/Container";
 import { ProductCard } from "../components/catalog/ProductCard";
-import { productCategories, products } from "../data/products";
+import { CatalogError, ProductSkeletons } from "../components/catalog/CatalogState";
+import { useCatalog } from "../lib/catalog";
 import type { ProductCondition } from "../types/product";
 
 const PAGE_SIZE = 12;
@@ -67,6 +68,7 @@ function Segment({
 }
 
 export function Catalog() {
+  const { status, products, categories } = useCatalog();
   const [initial] = useState(readParams);
   const [searchInput, setSearchInput] = useState(initial.q);
   const [query, setQuery] = useState(initial.q);
@@ -105,11 +107,11 @@ export function Catalog() {
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { [ALL]: products.length };
-    products.forEach((item) => {
-      counts[item.category] = (counts[item.category] ?? 0) + 1;
+    categories.forEach((item) => {
+      counts[item.name] = item.count;
     });
     return counts;
-  }, []);
+  }, [products, categories]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -121,6 +123,8 @@ export function Catalog() {
         item.name,
         item.brand ?? "",
         item.description,
+        item.sku ?? "",
+        item.category,
         ...item.specs.map((spec) => spec.value),
       ]
         .join(" ")
@@ -128,7 +132,7 @@ export function Catalog() {
       return haystack.includes(term);
     });
     return sort === "nama" ? [...result].sort((a, b) => a.name.localeCompare(b.name, "id")) : result;
-  }, [query, category, condition, sort]);
+  }, [products, query, category, condition, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const activePage = Math.min(page, totalPages);
@@ -163,7 +167,7 @@ export function Catalog() {
               <Search className="ml-4 size-5 self-center text-graphite/50" aria-hidden="true" />
               <input
                 id="catalog-search"
-                type="search"
+                type="text"
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Ukuran atau nama, misalnya 8 mm, M10, CNMG"
@@ -187,7 +191,7 @@ export function Catalog() {
             <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <Segment
                 label="Jenis barang"
-                options={[ALL, ...productCategories.map((item) => item.name)]}
+                options={[ALL, ...categories.map((item) => item.name)]}
                 value={category}
                 counts={categoryCounts}
                 onChange={(next) => {
@@ -225,12 +229,24 @@ export function Catalog() {
         <section className="py-10 sm:py-12">
           <Container>
             <p className="text-sm text-graphite/65" aria-live="polite">
-              {filtered.length === 0
-                ? "Tidak ada barang yang cocok"
-                : `${filtered.length} barang${filtering ? " cocok" : ""}`}
+              {status === "loading"
+                ? "Memuat barang"
+                : status === "error"
+                  ? ""
+                  : filtered.length === 0
+                    ? "Tidak ada barang yang cocok"
+                    : `${filtered.length} barang${filtering ? " cocok" : ""}`}
             </p>
 
-            {visible.length > 0 ? (
+            {status === "loading" ? (
+              <div className="mt-5">
+                <ProductSkeletons count={PAGE_SIZE} />
+              </div>
+            ) : status === "error" ? (
+              <div className="mt-5">
+                <CatalogError />
+              </div>
+            ) : visible.length > 0 ? (
               <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
                 {visible.map((product) => (
                   <li key={product.id}>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Home } from "./pages/Home";
 import { Catalog } from "./pages/Catalog";
+import { CatalogProvider } from "./lib/catalog";
 
 function isCatalogPath(): boolean {
   if (typeof window === "undefined") return false;
@@ -90,7 +91,7 @@ function App() {
     };
   }, []);
 
-  return showCatalog ? <Catalog /> : <Home />;
+  return <CatalogProvider>{showCatalog ? <Catalog /> : <Home />}</CatalogProvider>;
 }
 
 export default App;

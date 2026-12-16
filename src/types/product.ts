@@ -7,22 +7,29 @@ export interface ProductSpec {
 
 export interface Product {
   id: string;
+  slug: string;
+  sku?: string;
   name: string;
   brand?: string;
   category: string;
   description: string;
+  /** Main photo; empty when the product has none. */
   image: string;
   alt?: string;
   condition: ProductCondition;
-  /** Key sizes first: the card shows the first three. */
+  /** In the order the owner wrote them; the card shows the first three. */
   specs: ProductSpec[];
   /** Price in IDR; null means "ask for the price". */
   price: number | null;
-  isDemo: boolean;
+  stock: number;
+  unit: string;
 }
 
 export interface ProductCategoryInfo {
   id: string;
   name: string;
+  slug: string;
   description: string;
+  /** Active products in it. */
+  count: number;
 }
