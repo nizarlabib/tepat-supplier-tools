@@ -5,6 +5,13 @@ export interface ProductSpec {
   value: string;
 }
 
+export interface MarketplaceLink {
+  /** shopee, tokopedia, tiktok, lazada, or lainnya. */
+  name: string;
+  /** The product's page there; an https address. */
+  url: string;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -27,6 +34,8 @@ export interface Product {
   price: number | null;
   stock: number;
   unit: string;
+  /** Where the product is also sold; empty when it is not listed anywhere. */
+  marketplaces: MarketplaceLink[];
 }
 
 export interface ProductCategoryInfo {

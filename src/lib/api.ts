@@ -31,6 +31,8 @@ export interface ApiProduct {
   unit: string;
   min_order: number;
   weight_gram: number | null;
+  /** Absent until the API that serves it is deployed. */
+  marketplace_urls?: { name: string; url: string }[] | null;
 }
 export interface ApiCategory {
   id: string;
@@ -72,6 +74,7 @@ export function toProduct(item: ApiProduct): Product {
     price: item.price,
     stock: item.stock,
     unit: item.unit,
+    marketplaces: (item.marketplace_urls ?? []).filter((link) => link.url.startsWith("https://")),
   };
 }
 
