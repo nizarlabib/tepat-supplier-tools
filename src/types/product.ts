@@ -16,6 +16,10 @@ export interface Product {
   /** Main photo; empty when the product has none. */
   image: string;
   alt?: string;
+  /** Every photo, main one first. */
+  images: { url: string; alt: string }[];
+  weightGram: number | null;
+  minOrder: number;
   condition: ProductCondition;
   /** In the order the owner wrote them; the card shows the first three. */
   specs: ProductSpec[];

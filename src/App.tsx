@@ -1,75 +1,60 @@
 import { useEffect, useState } from "react";
 import { Home } from "./pages/Home";
 import { Catalog } from "./pages/Catalog";
+import { ProductDetail } from "./pages/ProductDetail";
 import { CatalogProvider } from "./lib/catalog";
 
-function isCatalogPath(): boolean {
-  if (typeof window === "undefined") return false;
-  const path = window.location.pathname;
-  const hash = window.location.hash;
-  return (
-    path === "/produk" ||
-    path === "/produk/" ||
-    hash === "#/produk" ||
-    hash === "#/produk/"
-  );
+type Route = { page: "home" } | { page: "catalog" } | { page: "product"; slug: string };
+
+function readRoute(): Route {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  const hash = window.location.hash.replace(/\/+$/, "");
+  if (path === "/produk" || hash === "#/produk") return { page: "catalog" };
+  const match = /^\/produk\/([^/]+)$/.exec(path);
+  if (match) return { page: "product", slug: decodeURIComponent(match[1]) };
+  return { page: "home" };
 }
 
 function App() {
-  const [showCatalog, setShowCatalog] = useState<boolean>(isCatalogPath);
+  const [route, setRoute] = useState<Route>(readRoute);
 
   useEffect(() => {
-    const handleLocationChange = () => {
-      setShowCatalog(isCatalogPath());
-    };
+    const handleLocationChange = () => setRoute(readRoute());
 
     window.addEventListener("popstate", handleLocationChange);
     window.addEventListener("hashchange", handleLocationChange);
 
-    // Global click listener to intercept internal route links
+    // Internal links change the page without a full reload.
     const handleLinkClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const target = (e.target as HTMLElement).closest("a");
-      if (!target) return;
+      if (!target || target.target === "_blank") return;
 
       const href = target.getAttribute("href");
       if (!href) return;
 
-      // Ignore external or non-http links
-      if (
-        target.target === "_blank" ||
-        href.startsWith("http://") ||
-        href.startsWith("https://") ||
-        href.startsWith("mailto:") ||
-        href.startsWith("tel:") ||
-        href.startsWith("javascript:")
-      ) {
-        return;
-      }
-
-      // Handle navigation to /produk
-      if (href === "/produk" || href === "/produk/" || href.startsWith("/produk?")) {
+      if (href === "/produk" || href.startsWith("/produk/") || href.startsWith("/produk?")) {
         e.preventDefault();
         window.history.pushState({}, "", href);
-        setShowCatalog(true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setRoute(readRoute());
+        window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
 
-      // Handle navigation to home /
       if (href === "/" || href === "/#home") {
         e.preventDefault();
         window.history.pushState({}, "", "/");
-        setShowCatalog(false);
+        setRoute({ page: "home" });
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
 
-      // Handle navigation from catalog to home section: /#tentang, /#keunggulan, /#kontak
+      // From the catalogue or a product back to a home section: /#kondisi, /#kontak, ...
       if (href.startsWith("/#")) {
         e.preventDefault();
         const sectionId = href.slice(2);
-        window.history.pushState({}, "", "/" + href.slice(1));
-        setShowCatalog(false);
+        window.history.pushState({}, "", href);
+        setRoute({ page: "home" });
         setTimeout(() => {
           const el = document.getElementById(sectionId);
           if (el) {
@@ -78,7 +63,6 @@ function App() {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
         }, 50);
-        return;
       }
     };
 
@@ -91,7 +75,17 @@ function App() {
     };
   }, []);
 
-  return <CatalogProvider>{showCatalog ? <Catalog /> : <Home />}</CatalogProvider>;
+  return (
+    <CatalogProvider>
+      {route.page === "product" ? (
+        <ProductDetail key={route.slug} slug={route.slug} />
+      ) : route.page === "catalog" ? (
+        <Catalog />
+      ) : (
+        <Home />
+      )}
+    </CatalogProvider>
+  );
 }
 
 export default App;

@@ -18,7 +18,7 @@ export function Navbar() {
     const checkRoute = () => {
       const isProduk =
         window.location.pathname === "/produk" ||
-        window.location.pathname === "/produk/" ||
+        window.location.pathname.startsWith("/produk/") ||
         window.location.hash.startsWith("#/produk");
       setIsCatalog(isProduk);
       if (isProduk) {

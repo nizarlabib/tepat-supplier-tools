@@ -29,6 +29,8 @@ interface ApiProduct {
   price: number | null;
   stock: number;
   unit: string;
+  min_order: number;
+  weight_gram: number | null;
 }
 interface ApiCategory {
   id: string;
@@ -62,6 +64,9 @@ function toProduct(item: ApiProduct): Product {
     description: item.description ?? "",
     image: item.images?.[0]?.url ?? item.image_url ?? "",
     alt: item.image_alt || item.name,
+    images: (item.images ?? []).map((photo) => ({ url: photo.url, alt: photo.alt || item.name })),
+    weightGram: item.weight_gram,
+    minOrder: item.min_order,
     condition: item.condition === "bekas" ? "Bekas" : "Baru",
     specs: (item.specifications ?? []).map((spec) => ({ label: spec.name, value: spec.value })),
     price: item.price,

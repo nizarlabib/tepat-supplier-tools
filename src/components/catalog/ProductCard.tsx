@@ -11,7 +11,7 @@ export function ProductCard({ product }: { product: Product }) {
   const used = product.condition === "Bekas";
 
   return (
-    <article className="group flex h-full flex-col border border-steel-grey bg-white transition-colors hover:border-graphite/50">
+    <article className="group relative flex h-full flex-col border border-steel-grey bg-white transition-colors hover:border-graphite/50">
       <div className="relative aspect-square overflow-hidden bg-white">
         {imageFailed || !product.image ? (
           <div className="flex size-full items-center justify-center text-graphite/30">
@@ -45,7 +45,12 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         </div>
         <h3 className="mt-0.5 font-display text-[15px] font-semibold leading-snug tracking-[-0.01em] text-graphite">
-          {product.name}
+          <a
+            href={`/produk/${product.slug}`}
+            className="after:absolute after:inset-0 hover:text-signal focus-visible:outline-offset-[-2px]"
+          >
+            {product.name}
+          </a>
         </h3>
 
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px] leading-5 tabular-nums">
@@ -70,7 +75,7 @@ export function ProductCard({ product }: { product: Product }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${product.stock === 0 ? "Tanya" : "Tanya stok"} ${product.name} lewat WhatsApp`}
-            className="inline-flex min-h-9 items-center gap-1.5 border border-signal px-3 text-xs font-semibold text-signal transition-colors hover:bg-signal hover:text-white"
+            className="relative z-10 inline-flex min-h-9 items-center gap-1.5 border border-signal px-3 text-xs font-semibold text-signal transition-colors hover:bg-signal hover:text-white"
           >
             <MessageCircle className="size-3.5" aria-hidden="true" />
             {product.stock === 0 ? "Tanya" : "Tanya stok"}
