@@ -1,4 +1,4 @@
-import { site } from "../data/site";
+import { location, mapsHref, site } from "../data/site";
 import type { Product } from "../types/product";
 
 const CONDITION_URL = {
@@ -10,9 +10,19 @@ export function organizationLd(origin: string): object[] {
   return [
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
+      "@type": "Store",
       name: site.name,
       url: `${origin}/`,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: site.addressParts.street,
+        addressLocality: site.addressParts.city,
+        addressRegion: site.addressParts.region,
+        postalCode: site.addressParts.postalCode,
+        addressCountry: site.addressParts.country,
+      },
+      geo: { "@type": "GeoCoordinates", latitude: location.latitude, longitude: location.longitude },
+      hasMap: mapsHref,
       logo: `${origin}/apple-touch-icon.png`,
       email: site.email,
       telephone: site.phone,

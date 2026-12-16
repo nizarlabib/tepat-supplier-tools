@@ -5,6 +5,7 @@ import logo from "../../assets/images/tepat-logo.png";
 import {
   navItems,
   products,
+  mapsHref,
   site,
   socials,
   whatsappHref,
@@ -122,7 +123,16 @@ export function Footer() {
                   {site.email}
                 </a>
               </li>
-              <li className="max-w-[220px] leading-6">{site.address}</li>
+              <li className="max-w-[220px] leading-6">
+                <a
+                  href={mapsHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition-colors hover:text-white"
+                >
+                  {site.address}
+                </a>
+              </li>
               <li>{site.hours}</li>
             </ul>
             <div className="mt-5 flex flex-wrap gap-x-2 gap-y-2">

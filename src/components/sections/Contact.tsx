@@ -4,6 +4,9 @@ import { Container } from "../common/Container";
 import { Reveal } from "../common/Reveal";
 import {
   contact,
+  mapsDirectionsHref,
+  mapsEmbedSrc,
+  mapsHref,
   products,
   site,
   whatsappHref,
@@ -219,6 +222,43 @@ export function Contact() {
                 </p>
               </form>
             </Reveal>
+          </div>
+        </div>
+
+        <div className="mt-6 border border-steel-grey">
+          <iframe
+            title={`Peta lokasi ${site.name}`}
+            src={mapsEmbedSrc}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="block h-72 w-full border-0 sm:h-96"
+          />
+          <div className="flex flex-col gap-4 border-t border-steel-grey bg-light-grey p-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div className="flex items-start gap-3 text-sm text-graphite">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden="true" />
+              <p className="max-w-[60ch] leading-6">
+                <span className="font-semibold">{site.name}</span>
+                <span className="block text-graphite/70">{site.address}</span>
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={mapsDirectionsHref}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center bg-signal px-5 text-sm font-semibold text-white hover:bg-signal-dark"
+              >
+                Petunjuk arah
+              </a>
+              <a
+                href={mapsHref}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center border border-graphite px-5 text-sm font-semibold text-graphite hover:bg-graphite hover:text-white"
+              >
+                Buka di Google Maps
+              </a>
+            </div>
           </div>
         </div>
       </Container>
