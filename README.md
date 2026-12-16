@@ -10,7 +10,7 @@ Single-page corporate product showcase for Tepat Supplier Tools, an industrial s
 - Lucide React
 - Motion
 
-No router or CMS. The catalogue is read from the public API of `go-tepat-service` (`GET /products` and `/categories`, active products only) and filtered in the browser. Set `VITE_API_BASE_URL`; the API must allow the site origin in `CORS_ALLOWED_ORIGINS`.
+No router or CMS. The catalogue is read from the public API of `go-tepat-service` (`GET /products` and `/categories`, active products only) and filtered in the browser. Set `VITE_API_BASE_URL` and `VITE_SITE_URL` (see `.env.example`; the site address feeds `sitemap.xml`, which `npm run build` writes through `scripts/seo-files.mjs`); the API must allow the site origin in `CORS_ALLOWED_ORIGINS`.
 
 ## Commands
 

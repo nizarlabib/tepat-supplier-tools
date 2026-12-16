@@ -6,6 +6,7 @@ import { Container } from "../components/common/Container";
 import { ProductCard } from "../components/catalog/ProductCard";
 import { CatalogError, ProductSkeletons } from "../components/catalog/CatalogState";
 import { useCatalog } from "../lib/catalog";
+import { clip, usePageSeo } from "../lib/seo";
 import type { ProductCondition } from "../types/product";
 
 const PAGE_SIZE = 12;
@@ -78,13 +79,23 @@ export function Catalog() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const originalTitle = document.title;
-    document.title = "Barang tersedia | Tepat Supplier Tools";
     window.scrollTo({ top: 0, behavior: "instant" });
-    return () => {
-      document.title = originalTitle;
-    };
   }, []);
+
+  usePageSeo({
+    title:
+      category !== ALL
+        ? `${clip(category, 40)}, barang tersedia | Tepat Supplier Tools`
+        : "Barang tersedia | Tepat Supplier Tools",
+    description:
+      category !== ALL
+        ? `${category} baru dan bekas dengan ukuran dan kondisi tertera. Tanyakan stok lewat WhatsApp.`
+        : "Mata bor, hand tap, tap mesin, end mill, reamer, dan insert widia baru dan bekas. Cari dari ukuran atau nama, tanya stok lewat WhatsApp.",
+    path: "/produk",
+    canonicalPath: "/produk",
+    // Search results are not pages worth indexing; the plain list is.
+    noindex: query.trim() !== "" || category !== ALL || condition !== ALL || sort !== "terbaru",
+  });
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {

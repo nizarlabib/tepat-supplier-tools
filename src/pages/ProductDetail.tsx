@@ -8,6 +8,8 @@ import { CatalogError } from "../components/catalog/CatalogState";
 import { formatPrice } from "../data/products";
 import { useCatalog } from "../lib/catalog";
 import { productWhatsappHref } from "../lib/whatsapp";
+import { clip, usePageSeo } from "../lib/seo";
+import { productLd } from "../lib/structuredData";
 import type { Product } from "../types/product";
 
 const RELATED_SHOWN = 4;
@@ -63,14 +65,6 @@ function Detail({ product, related }: { product: Product; related: Product[] }) 
     ...(product.minOrder > 1 ? [{ label: "Minimal pesan", value: `${product.minOrder} ${product.unit}` }] : []),
     ...(product.weightGram ? [{ label: "Berat", value: `${product.weightGram} g` }] : []),
   ];
-
-  useEffect(() => {
-    const originalTitle = document.title;
-    document.title = `${product.name} | Tepat Supplier Tools`;
-    return () => {
-      document.title = originalTitle;
-    };
-  }, [product.name]);
 
   return (
     <>
@@ -209,6 +203,31 @@ export function ProductDetail({ slug }: { slug: string }) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [slug]);
+
+  const origin = window.location.origin;
+  usePageSeo(
+    status === "loading" || status === "error"
+      ? null
+      : product
+        ? {
+            title: `${clip(product.name, 52)} | Tepat Supplier Tools`,
+            description: clip(
+              product.description ||
+                `${product.name}, ${product.condition.toLowerCase()}. ${product.specs.map((spec) => `${spec.label} ${spec.value}`).join(", ")}.`,
+              158,
+            ),
+            path: `/produk/${encodeURIComponent(product.slug)}`,
+            image: product.image || undefined,
+            jsonLd: productLd(product, origin),
+          }
+        : {
+            title: "Barang tidak ditemukan | Tepat Supplier Tools",
+            description: "Barang ini tidak lagi ditampilkan. Lihat barang lain yang tersedia.",
+            path: `/produk/${encodeURIComponent(slug)}`,
+            canonicalPath: "/produk",
+            noindex: true,
+          },
+  );
 
   return (
     <>

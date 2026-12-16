@@ -9,6 +9,10 @@ lerna-debug.log*
 
 node_modules
 dist
+
+# Written by scripts/seo-files.mjs before each build
+public/robots.txt
+public/sitemap.xml
 dist-ssr
 *.local
 
