@@ -2,6 +2,7 @@ import { useState } from "react";
 import { MessageCircle, Package } from "lucide-react";
 import { formatPrice } from "../../data/products";
 import { productWhatsappHref } from "../../lib/whatsapp";
+import { MarketplaceButton } from "./MarketplaceButton";
 import type { Product } from "../../types/product";
 
 const SPECS_SHOWN = 3;
@@ -53,11 +54,11 @@ export function ProductCard({ product }: { product: Product }) {
           </a>
         </h3>
 
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px] leading-5 tabular-nums">
+        <dl className="mt-3 grid gap-y-2 text-[13px] leading-5 tabular-nums sm:grid-cols-[auto_1fr] sm:gap-x-4 sm:gap-y-1">
           {product.specs.slice(0, SPECS_SHOWN).map((spec) => (
-            <div key={spec.label} className="contents">
+            <div key={spec.label} className="flex flex-col sm:contents">
               <dt className="text-graphite/55">{spec.label}</dt>
-              <dd className="line-clamp-2 text-right font-medium text-graphite [overflow-wrap:anywhere]">{spec.value}</dd>
+              <dd className="line-clamp-2 font-medium text-graphite [overflow-wrap:anywhere] sm:text-right">{spec.value}</dd>
             </div>
           ))}
         </dl>
@@ -81,6 +82,19 @@ export function ProductCard({ product }: { product: Product }) {
             {product.stock === 0 ? "Tanya" : "Tanya stok"}
           </a>
         </div>
+
+        {product.marketplaces.length > 0 ? (
+          <div className="mt-3 flex items-center gap-2 border-t border-steel-grey pt-3">
+            <span className="text-xs text-graphite/55">Beli di</span>
+            <ul className="flex flex-wrap gap-1.5">
+              {product.marketplaces.map((link) => (
+                <li key={link.name}>
+                  <MarketplaceButton link={link} productName={product.name} variant="icon" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
     </article>
   );

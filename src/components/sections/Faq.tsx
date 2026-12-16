@@ -1,5 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { Container } from "../common/Container";
+import { useCatalog } from "../../lib/catalog";
+import { marketplaceNames, marketplacesIn } from "../../lib/marketplace";
 import { site } from "../../data/site";
 
 const QUESTIONS = [
@@ -35,6 +37,19 @@ const QUESTIONS = [
 ];
 
 export function Faq() {
+  const { products } = useCatalog();
+  const sold = marketplaceNames(marketplacesIn(products));
+  const questions = sold
+    ? [
+        ...QUESTIONS.slice(0, 2),
+        {
+          question: "Apakah Tepat Supplier Tools ada di marketplace?",
+          answer: `Ada. Sebagian barang juga kami jual di ${sold}. Cari tombol logonya di kartu atau halaman barang. Harga di marketplace bisa berbeda dari harga toko, jadi kalau Anda ingin harga dan stok langsung dari kami, tanyakan lewat WhatsApp.`,
+        },
+        ...QUESTIONS.slice(2),
+      ]
+    : QUESTIONS;
+
   return (
     <section id="tanya-jawab" className="scroll-mt-20 bg-light-grey py-16 sm:py-20">
       <Container className="grid gap-10 lg:grid-cols-12">
@@ -42,7 +57,7 @@ export function Faq() {
           Pertanyaan yang sering diajukan
         </h2>
         <div className="border-t border-graphite lg:col-span-8">
-          {QUESTIONS.map((item) => (
+          {questions.map((item) => (
             <details key={item.question} className="group border-b border-steel-grey">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-graphite [&::-webkit-details-marker]:hidden">
                 {item.question}

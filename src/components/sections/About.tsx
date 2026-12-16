@@ -1,9 +1,11 @@
 import { Container } from "../common/Container";
 import { useCatalog } from "../../lib/catalog";
+import { marketplaceNames, marketplacesIn } from "../../lib/marketplace";
 import { site } from "../../data/site";
 
 export function About() {
-  const { categories } = useCatalog();
+  const { categories, products } = useCatalog();
+  const sold = marketplaceNames(marketplacesIn(products));
 
   return (
     <section id="tentang" className="scroll-mt-20 py-16 sm:py-20">
@@ -27,6 +29,12 @@ export function About() {
               Anda bisa datang langsung ke toko ({site.hours}), mengambil pesanan di tempat, atau
               meminta barangnya dikirim.
             </p>
+            {sold ? (
+              <p>
+                Kami juga berjualan di {sold}. Barang yang ada di sana punya tombol marketplace di kartu
+                dan halaman barangnya, jadi Anda bisa membeli lewat akun marketplace sendiri.
+              </p>
+            ) : null}
           </div>
         </div>
 

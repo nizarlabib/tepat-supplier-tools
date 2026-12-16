@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, ExternalLink, MessageCircle, Package } from "lucide-react";
+import { ChevronRight, MessageCircle, Package } from "lucide-react";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { Container } from "../components/common/Container";
 import { ProductCard } from "../components/catalog/ProductCard";
 import { CatalogError } from "../components/catalog/CatalogState";
+import { MarketplaceButton } from "../components/catalog/MarketplaceButton";
 import { formatPrice } from "../data/products";
 import { useCatalog } from "../lib/catalog";
-import { marketplaceLabel } from "../lib/marketplace";
 import { productWhatsappHref } from "../lib/whatsapp";
 import { usePageSeo } from "../lib/seo";
 import { buildProductSeo, notFoundSeo } from "../lib/productSeo";
@@ -142,15 +142,7 @@ function Detail({ product, related }: { product: Product; related: Product[] }) 
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {product.marketplaces.map((link) => (
                     <li key={link.name}>
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center gap-2 border border-graphite px-4 text-sm font-semibold text-graphite transition-colors hover:bg-graphite hover:text-white"
-                      >
-                        {marketplaceLabel(link.name)}
-                        <ExternalLink className="size-4" aria-hidden="true" />
-                      </a>
+                      <MarketplaceButton link={link} productName={product.name} variant="full" />
                     </li>
                   ))}
                 </ul>
