@@ -39,6 +39,22 @@ location / {
 }
 ```
 
+## Deploy to the VPS
+
+`.github/workflows/deploy.yml` (run by hand from the Actions tab) lints, builds, checks that the sitemap and
+product pages exist, and rsyncs `dist/` to the server. Add these repository secrets first:
+
+| Secret | Value |
+|---|---|
+| `VPS_HOST`, `VPS_USER` | server address and SSH user |
+| `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS` | private key for that user and the server's host key line |
+| `VPS_DEPLOY_PATH` | folder for this site, under `/opt/` and different from the dashboard's folder |
+| `VITE_API_BASE_URL` | public API address, for example `https://api.tepat-supplier-tools.web.id/api/v1` |
+| `VITE_SITE_URL` | the site's address, without a trailing slash |
+
+Then set up nginx once from `docs/deploy/nginx.conf.example`, and add the site's address to
+`CORS_ALLOWED_ORIGINS` of the API. Run the workflow again whenever products change, so the product pages stay current.
+
 ## Project structure
 
 ```text

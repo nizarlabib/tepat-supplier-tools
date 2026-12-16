@@ -1,0 +1,91 @@
+name: Deploy storefront to VPS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tepat-storefront-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Besides the app, the build writes robots.txt, sitemap.xml, and one HTML page per product
+      # (it reads the public API). Both secrets are needed for that.
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VITE_SITE_URL: ${{ secrets.VITE_SITE_URL }}
+
+      # rsync --delete below would wipe the pages that are live now, so do not ship a build
+      # that lacks them (for example when the API could not be read during the build).
+      - name: Check build output
+        run: |
+          test -f dist/index.html || { echo "dist/index.html tidak ada"; exit 1; }
+          test -f dist/sitemap.xml || { echo "sitemap.xml tidak ada: isi secret VITE_SITE_URL"; exit 1; }
+          count=$(find dist/produk -name index.html 2>/dev/null | wc -l)
+          if [ "$count" -lt 1 ]; then
+            echo "Tidak ada halaman produk yang dibuat (API tidak terbaca saat build?)"
+            exit 1
+          fi
+          echo "Halaman produk: $count"
+
+      - name: Setup SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Test SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            "$VPS_USER@$VPS_HOST" "whoami"
+
+      - name: Deploy
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+        run: |
+          # rsync --delete menghapus isi tujuan yang tidak ada di dist/. Bila secret
+          # kosong, tujuannya menjadi "/" (seluruh server), jadi berhenti di sini.
+          case "$VPS_DEPLOY_PATH" in
+            /opt/?*) ;;
+            *) echo "Secret VPS_DEPLOY_PATH harus berupa folder di bawah /opt/"; exit 1 ;;
+          esac
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/id_ed25519" \
+            dist/ \
+            "$VPS_USER@$VPS_HOST:$VPS_DEPLOY_PATH/"
