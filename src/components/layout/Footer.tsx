@@ -1,7 +1,7 @@
 import { ArrowUp, ArrowUpRight, MessageCircle } from "lucide-react";
 import { Button } from "../common/Button";
 import { Container } from "../common/Container";
-import { Logo } from "../common/Logo";
+import logo from "../../assets/images/tepat-logo.png";
 import {
   navItems,
   products,
@@ -39,7 +39,9 @@ export function Footer() {
 
         <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-3">
-            <Logo tone="dark" href="/" />
+            <a href="/" aria-label="Tepat Supplier Tools, kembali ke beranda" className="inline-block bg-white p-3">
+              <img src={logo} alt="Tepat Supplier Tools" width={612} height={480} className="h-24 w-auto" />
+            </a>
             <p className="mt-6 max-w-xs text-sm leading-6 text-graphite/50">
               Supplier perlengkapan bengkel bubut, perkakas machining, dan
               peralatan potong industri.
