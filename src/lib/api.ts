@@ -13,7 +13,7 @@ interface ApiSpec {
   name: string;
   value: string;
 }
-interface ApiProduct {
+export interface ApiProduct {
   id: string;
   slug: string;
   sku: string | null;
@@ -32,7 +32,7 @@ interface ApiProduct {
   min_order: number;
   weight_gram: number | null;
 }
-interface ApiCategory {
+export interface ApiCategory {
   id: string;
   name: string;
   slug: string;
@@ -53,7 +53,7 @@ async function getJson<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-function toProduct(item: ApiProduct): Product {
+export function toProduct(item: ApiProduct): Product {
   return {
     id: item.id,
     slug: item.slug,
@@ -90,10 +90,14 @@ export async function fetchProducts(): Promise<Product[]> {
   return all;
 }
 
-export async function fetchCategories(): Promise<Omit<ProductCategoryInfo, "count">[]> {
-  const result = await getJson<{ data: { categories: ApiCategory[] } }>("/categories");
-  return (result.data.categories ?? [])
+export function toCategories(items: ApiCategory[]): Omit<ProductCategoryInfo, "count">[] {
+  return items
     .filter((item) => item.is_active)
     .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "id"))
     .map((item) => ({ id: item.id, name: item.name, slug: item.slug, description: item.description ?? "" }));
+}
+
+export async function fetchCategories(): Promise<Omit<ProductCategoryInfo, "count">[]> {
+  const result = await getJson<{ data: { categories: ApiCategory[] } }>("/categories");
+  return toCategories(result.data.categories ?? []);
 }

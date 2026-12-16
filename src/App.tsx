@@ -19,6 +19,9 @@ function App() {
   const [route, setRoute] = useState<Route>(readRoute);
 
   useEffect(() => {
+    // Hydration is over; sections that appear from now on may animate again.
+    window.__HYDRATING__ = false;
+
     const handleLocationChange = () => setRoute(readRoute());
 
     window.addEventListener("popstate", handleLocationChange);
@@ -76,7 +79,10 @@ function App() {
   }, []);
 
   return (
-    <CatalogProvider initialProducts={window.__SEED_PRODUCT__ ? [window.__SEED_PRODUCT__] : undefined}>
+    <CatalogProvider
+      initialProducts={window.__SEED_PRODUCT__ ? [window.__SEED_PRODUCT__] : undefined}
+      seed={window.__SEED_CATALOG__}
+    >
       {route.page === "product" ? (
         <ProductDetail key={route.slug} slug={route.slug} />
       ) : route.page === "catalog" ? (

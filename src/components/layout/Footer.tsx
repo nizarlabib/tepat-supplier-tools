@@ -164,7 +164,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-white/20 py-6 text-[11px] text-graphite/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>
+          <p suppressHydrationWarning>
             © {year} {site.name}. Seluruh hak cipta dilindungi.
           </p>
           <div className="flex flex-wrap items-center gap-5">

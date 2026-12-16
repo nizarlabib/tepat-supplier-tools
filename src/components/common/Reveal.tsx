@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 interface RevealProps {
@@ -9,8 +9,11 @@ interface RevealProps {
 
 export function Reveal({ children, className = "", delay = 0 }: RevealProps) {
   const shouldReduceMotion = useReducedMotion();
+  // The page written at build time shows its content at once: no hidden start state to wait for
+  // the scripts, and the same markup on the server and in the browser while it is brought to life.
+  const [plain] = useState(() => typeof window === "undefined" || window.__HYDRATING__ === true);
 
-  if (shouldReduceMotion) {
+  if (shouldReduceMotion || plain) {
     return <div className={className}>{children}</div>;
   }
 

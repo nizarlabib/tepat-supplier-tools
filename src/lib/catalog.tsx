@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { fetchCategories, fetchProducts } from "./api";
+import { buildCatalog, type CatalogData } from "./catalogData";
 import type { Product, ProductCategoryInfo } from "../types/product";
 
 type Status = "loading" | "ready" | "error";
@@ -15,34 +16,27 @@ interface Catalog {
 
 const CatalogContext = createContext<Catalog | null>(null);
 
-interface Loaded {
-  products: Product[];
-  categories: ProductCategoryInfo[];
-}
-
-async function load(): Promise<Loaded> {
+async function load(): Promise<CatalogData> {
   const [rawProducts, rawCategories] = await Promise.all([fetchProducts(), fetchCategories()]);
-  // Array.prototype.sort is stable: the API's newest-first order survives inside each group.
-  const products = [...rawProducts].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
-  const categories = rawCategories
-    .map((category) => ({ ...category, count: products.filter((item) => item.category === category.name).length }))
-    .filter((category) => category.count > 0);
-  return { products, categories };
+  return buildCatalog(rawProducts, rawCategories);
 }
 
 /**
- * `initialProducts` is what a prerendered page already knows (its own product). It is shown at once
- * while the status stays "loading", so only the product page uses it; lists wait for the full catalogue.
+ * What a prerendered page already knows:
+ * - `seed`: the whole catalogue (home page). It counts as loaded; the fresh list is still fetched and swapped in.
+ * - `initialProducts`: only the page's own product (product page). The status stays "loading", so lists wait.
  */
 export function CatalogProvider({
   children,
   initialProducts = [],
+  seed,
 }: {
   children: ReactNode;
   initialProducts?: Product[];
+  seed?: CatalogData;
 }) {
-  const [status, setStatus] = useState<Status>("loading");
-  const [data, setData] = useState<Loaded>({ products: initialProducts, categories: [] });
+  const [status, setStatus] = useState<Status>(seed ? "ready" : "loading");
+  const [data, setData] = useState<CatalogData>(seed ?? { products: initialProducts, categories: [] });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -56,7 +50,8 @@ export function CatalogProvider({
       },
       () => {
         if (!cancelled) {
-          setStatus("error");
+          // A failed refresh keeps showing the list the page came with.
+          setStatus((current) => (current === "ready" ? current : "error"));
         }
       },
     );

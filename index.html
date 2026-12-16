@@ -36,6 +36,19 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // A page written at build time names its address in data-path; at any other address, drop its markup.
+      (function () {
+        var root = document.getElementById("root");
+        var path = root.getAttribute("data-path");
+        if (!path) return;
+        var here = location.pathname.replace(/(.)\/+$/, "$1");
+        if (here !== path || location.hash.indexOf("#/produk") === 0) {
+          root.innerHTML = "";
+          root.removeAttribute("data-path");
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

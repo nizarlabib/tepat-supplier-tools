@@ -1,4 +1,4 @@
-import { organizationLd } from "../lib/structuredData";
+import { buildHomeSeo } from "../lib/homeSeo";
 import { usePageSeo } from "../lib/seo";
 import { Footer } from "../components/layout/Footer";
 import { Navbar } from "../components/layout/Navbar";
@@ -7,17 +7,8 @@ import { Guide } from "../components/sections/Guide";
 import { Hero } from "../components/sections/Hero";
 import { Products } from "../components/sections/Products";
 
-const HOME_TITLE = "Tepat Supplier Tools | Perlengkapan Bengkel Bubut & Perkakas Industri";
-const HOME_DESCRIPTION =
-  "Mata bor, hand tap, tap mesin, end mill, dan insert widia baru maupun bekas untuk bengkel bubut. Cari dari ukuran, kondisi tertera, tanya stok lewat WhatsApp.";
-
 export function Home() {
-  usePageSeo({
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
-    path: "/",
-    jsonLd: organizationLd(window.location.origin),
-  });
+  usePageSeo(buildHomeSeo(typeof window === "undefined" ? "" : window.location.origin));
 
   return (
     <>

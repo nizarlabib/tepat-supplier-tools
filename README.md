@@ -26,7 +26,7 @@ npm run preview
 
 ## Product pages
 
-`npm run build` writes one HTML file per active product (`dist/produk/<slug>/index.html`) with the title, description,
+`npm run build` writes the home page (`dist/index.html`, with the catalogue already in it) and one HTML file per active product (`dist/produk/<slug>/index.html`), each with its own title, description,
 address, structured data, and page content already in it (`scripts/prerender.mjs`, using `src/entry-server.tsx`).
 The browser then hydrates that markup. If the API cannot be read at build time, those pages are skipped and the
 site still works as a single-page app. Rebuild after products change so the pages stay current.
