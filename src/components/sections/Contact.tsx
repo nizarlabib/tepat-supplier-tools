@@ -2,17 +2,18 @@ import type { FormEvent } from "react";
 import { ChevronDown, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Container } from "../common/Container";
 import { Reveal } from "../common/Reveal";
+import { useCatalog } from "../../lib/catalog";
 import {
   contact,
   mapsDirectionsHref,
   mapsEmbedSrc,
   mapsHref,
-  products,
   site,
   whatsappHref,
 } from "../../data/site";
 
 export function Contact() {
+  const { categories } = useCatalog();
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -173,9 +174,9 @@ export function Contact() {
                       <option value="" disabled>
                         Pilih kategori
                       </option>
-                      {products.map((product) => (
-                        <option key={product.id} value={product.name}>
-                          {product.name}
+                      {categories.map((category) => (
+                        <option key={category.id} value={category.name}>
+                          {category.name}
                         </option>
                       ))}
                       <option value="Lainnya">Lainnya</option>

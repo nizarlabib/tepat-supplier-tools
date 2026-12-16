@@ -2,16 +2,16 @@ import { ArrowUp, ArrowUpRight, MessageCircle } from "lucide-react";
 import { Button } from "../common/Button";
 import { Container } from "../common/Container";
 import logo from "../../assets/images/tepat-logo.png";
+import { useCatalog } from "../../lib/catalog";
 import {
   navItems,
-  products,
   mapsHref,
   site,
-  socials,
   whatsappHref,
 } from "../../data/site";
 
 export function Footer() {
+  const { categories } = useCatalog();
   const year = new Date().getFullYear();
 
   return (
@@ -87,13 +87,13 @@ export function Footer() {
                   <ArrowUpRight className="size-3" aria-hidden="true" />
                 </a>
               </li>
-              {products.map((product) => (
-                <li key={product.id}>
+              {categories.map((category) => (
+                <li key={category.id}>
                   <a
-                    href="/produk"
+                    href={`/produk?kategori=${encodeURIComponent(category.name)}`}
                     className="text-sm text-white/70 transition-colors hover:text-white"
                   >
-                    {product.name}
+                    {category.name}
                   </a>
                 </li>
               ))}
@@ -135,19 +135,6 @@ export function Footer() {
               </li>
               <li>{site.hours}</li>
             </ul>
-            <div className="mt-5 flex flex-wrap gap-x-2 gap-y-2">
-              {socials.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.1em] text-graphite/50 transition-colors hover:text-graphite/100"
-                  aria-label={social.label}
-                >
-                  {social.label}
-                  <ArrowUpRight className="size-3" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
           </div>
         </div>
 
@@ -178,12 +165,6 @@ export function Footer() {
             © {year} {site.name}. Seluruh hak cipta dilindungi.
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            <a href="#" className="transition-colors hover:text-graphite/100">
-              Kebijakan Privasi
-            </a>
-            <a href="#" className="transition-colors hover:text-graphite/100">
-              Syarat & Ketentuan
-            </a>
             <a
               href="#home"
               className="flex items-center gap-1.5 transition-colors hover:text-graphite/100"
