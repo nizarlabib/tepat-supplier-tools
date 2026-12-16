@@ -76,7 +76,7 @@ function App() {
   }, []);
 
   return (
-    <CatalogProvider>
+    <CatalogProvider initialProducts={window.__SEED_PRODUCT__ ? [window.__SEED_PRODUCT__] : undefined}>
       {route.page === "product" ? (
         <ProductDetail key={route.slug} slug={route.slug} />
       ) : route.page === "catalog" ? (

@@ -30,9 +30,19 @@ async function load(): Promise<Loaded> {
   return { products, categories };
 }
 
-export function CatalogProvider({ children }: { children: ReactNode }) {
+/**
+ * `initialProducts` is what a prerendered page already knows (its own product). It is shown at once
+ * while the status stays "loading", so only the product page uses it; lists wait for the full catalogue.
+ */
+export function CatalogProvider({
+  children,
+  initialProducts = [],
+}: {
+  children: ReactNode;
+  initialProducts?: Product[];
+}) {
   const [status, setStatus] = useState<Status>("loading");
-  const [data, setData] = useState<Loaded>({ products: [], categories: [] });
+  const [data, setData] = useState<Loaded>({ products: initialProducts, categories: [] });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {

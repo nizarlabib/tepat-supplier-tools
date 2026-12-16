@@ -79,6 +79,9 @@ export function applySeo(options: SeoOptions): () => void {
     }
   });
 
+  // The page written at build time carries its own copy; keep a single one.
+  document.head.querySelectorAll("script[data-prerendered]").forEach((element) => element.remove());
+
   (options.jsonLd ?? []).forEach((data) => {
     const script = document.createElement("script");
     script.type = "application/ld+json";

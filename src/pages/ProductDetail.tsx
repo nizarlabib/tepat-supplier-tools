@@ -8,8 +8,8 @@ import { CatalogError } from "../components/catalog/CatalogState";
 import { formatPrice } from "../data/products";
 import { useCatalog } from "../lib/catalog";
 import { productWhatsappHref } from "../lib/whatsapp";
-import { clip, usePageSeo } from "../lib/seo";
-import { productLd } from "../lib/structuredData";
+import { usePageSeo } from "../lib/seo";
+import { buildProductSeo, notFoundSeo } from "../lib/productSeo";
 import type { Product } from "../types/product";
 
 const RELATED_SHOWN = 4;
@@ -204,36 +204,21 @@ export function ProductDetail({ slug }: { slug: string }) {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [slug]);
 
-  const origin = window.location.origin;
-  usePageSeo(
-    status === "loading" || status === "error"
-      ? null
-      : product
-        ? {
-            title: `${clip(product.name, 52)} | Tepat Supplier Tools`,
-            description: clip(
-              product.description ||
-                `${product.name}, ${product.condition.toLowerCase()}. ${product.specs.map((spec) => `${spec.label} ${spec.value}`).join(", ")}.`,
-              158,
-            ),
-            path: `/produk/${encodeURIComponent(product.slug)}`,
-            image: product.image || undefined,
-            jsonLd: productLd(product, origin),
-          }
-        : {
-            title: "Barang tidak ditemukan | Tepat Supplier Tools",
-            description: "Barang ini tidak lagi ditampilkan. Lihat barang lain yang tersedia.",
-            path: `/produk/${encodeURIComponent(slug)}`,
-            canonicalPath: "/produk",
-            noindex: true,
-          },
-  );
+  // Before the full catalogue arrives, a prerendered page already knows its own product.
+  const seo = product
+    ? buildProductSeo(product, typeof window === "undefined" ? "" : window.location.origin)
+    : status === "ready"
+      ? notFoundSeo(slug)
+      : null;
+  usePageSeo(seo);
 
   return (
     <>
       <Navbar />
       <main id="main-content">
-        {status === "loading" ? (
+        {product ? (
+          <Detail product={product} related={related} />
+        ) : status === "loading" ? (
           <Container className="py-14">
             <div className="grid gap-10 lg:grid-cols-12">
               <div className="aspect-square animate-pulse bg-light-grey lg:col-span-6" />
@@ -248,8 +233,6 @@ export function ProductDetail({ slug }: { slug: string }) {
           <Container className="py-14">
             <CatalogError />
           </Container>
-        ) : product ? (
-          <Detail product={product} related={related} />
         ) : (
           <Container className="py-20 text-center">
             <h1 className="font-display text-2xl font-extrabold text-graphite">Barang tidak ditemukan</h1>

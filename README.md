@@ -24,6 +24,21 @@ npm run preview
 
 `npm run build` runs TypeScript first and then produces `dist/`.
 
+## Product pages
+
+`npm run build` writes one HTML file per active product (`dist/produk/<slug>/index.html`) with the title, description,
+address, structured data, and page content already in it (`scripts/prerender.mjs`, using `src/entry-server.tsx`).
+The browser then hydrates that markup. If the API cannot be read at build time, those pages are skipped and the
+site still works as a single-page app. Rebuild after products change so the pages stay current.
+
+The web server must serve the files directly, with the single-page fallback last. For nginx:
+
+```nginx
+location / {
+  try_files $uri $uri/index.html /index.html;
+}
+```
+
 ## Project structure
 
 ```text
